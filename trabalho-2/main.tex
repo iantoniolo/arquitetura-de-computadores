@@ -1,0 +1,662 @@
+\documentclass[12pt,a4paper]{article}
+
+% Pacotes
+\usepackage[utf8]{inputenc}
+\usepackage[portuguese]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{caption}
+
+% Configurações de página
+\geometry{
+    left=3cm,
+    right=2cm,
+    top=3cm,
+    bottom=2cm
+}
+
+% Configuração de código Assembly
+\lstdefinestyle{mips}{
+    language=[mips]Assembler,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue}\bfseries,
+    commentstyle=\color{gray}\itshape,
+    stringstyle=\color{red},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    stepnumber=1,
+    numbersep=8pt,
+    backgroundcolor=\color{white},
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    frame=single,
+    tabsize=4,
+    captionpos=b,
+    breaklines=true,
+    breakatwhitespace=false,
+    escapeinside={\%*}{*)},
+    xleftmargin=2em,
+    framexleftmargin=1.5em
+}
+
+% Configuração de pseudocódigo
+\algrenewcommand\algorithmicrequire{\textbf{Entrada:}}
+\algrenewcommand\algorithmicensure{\textbf{Saída:}}
+\algrenewcommand\algorithmicend{\textbf{fim}}
+\algrenewcommand\algorithmicif{\textbf{se}}
+\algrenewcommand\algorithmicthen{\textbf{então}}
+\algrenewcommand\algorithmicelse{\textbf{senão}}
+\algrenewcommand\algorithmicfor{\textbf{para}}
+\algrenewcommand\algorithmicdo{\textbf{faça}}
+\algrenewcommand\algorithmicwhile{\textbf{enquanto}}
+\algrenewcommand\algorithmicreturn{\textbf{retorne}}
+
+% Informações do documento
+\title{\textbf{Trabalho Prático 2:\\Implementação e Análise de Algoritmos de Ordenação\\em Assembly MIPS32}}
+\author{
+Ian Victor Toniolo Silva\\
+\small RA: 11202020351\\
+\\
+Pedro Henrique Cardoso Silva\\
+\small RA: 11202021250\\
+\\
+João Victor Policello\\
+\small RA: 11201922009\\
+\\
+\small Disciplina: Arquitetura de Computadores\\
+\small Professor: Mateus Coelho Silva
+}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+
+\newpage
+\tableofcontents
+\newpage
+
+\section{Introdução}
+
+A ordenação de dados é uma das operações mais fundamentais e ubíquas na ciência da computação. Ela serve como pilar para incontáveis aplicações, desde a otimização de buscas em bancos de dados até a renderização gráfica. Compreender como esses algoritmos operam no nível da máquina é essencial para a formação de um cientista da computação, pois expõe o custo real de cada operação.
+
+Em linguagens de alto nível (como C, Java ou Python), operações como \texttt{if (a > b)} ou a troca de duas variáveis (\texttt{swap(a, b)}) são tratadas como instruções atômicas e baratas. No entanto, na linguagem de montagem, essas operações simples se desdobram em múltiplas instruções de máquina (loads, stores, branches e aritmética).
+
+Este trabalho visa desmistificar essas abstrações. Ao implementar algoritmos de ordenação em MIPS32, somos forçados a gerenciar manualmente o acesso à memória, a alocação de registradores e o fluxo de controle (loops e condicionais). Esta é a forma mais eficaz de entender profundamente a interação entre software (o algoritmo) e hardware (a arquitetura RISC do MIPS).
+
+\subsection{Objetivos}
+
+Os objetivos principais deste trabalho são:
+
+\begin{itemize}
+    \item Implementar dois algoritmos de ordenação clássicos (Bubble Sort e Selection Sort) em Assembly MIPS32
+    \item Compreender o custo real de operações básicas no nível da máquina
+    \item Analisar e comparar o desempenho dos algoritmos implementados
+    \item Aplicar as convenções de chamada e gerenciamento de registradores da arquitetura MIPS
+\end{itemize}
+
+\section{Descrição da Lógica dos Algoritmos}
+
+Nesta seção, apresentamos a lógica de alto nível dos dois algoritmos de ordenação implementados: Bubble Sort e Selection Sort.
+
+\subsection{Bubble Sort}
+
+O algoritmo Bubble Sort é um dos algoritmos de ordenação mais simples. Ele funciona comparando repetidamente pares de elementos adjacentes e trocando-os se estiverem na ordem errada. O processo é repetido até que nenhuma troca seja necessária, indicando que o vetor está ordenado.
+
+\subsubsection{Pseudocódigo}
+
+\begin{algorithm}[H]
+\caption{Bubble Sort}
+\begin{algorithmic}[1]
+\Require array $A$ de tamanho $n$
+\Ensure array $A$ ordenado em ordem crescente
+\For{$i \gets 0$ \textbf{até} $n-1$}
+    \For{$j \gets 0$ \textbf{até} $n-i-2$}
+        \If{$A[j] > A[j+1]$}
+            \State $temp \gets A[j]$
+            \State $A[j] \gets A[j+1]$
+            \State $A[j+1] \gets temp$
+        \EndIf
+    \EndFor
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\subsubsection{Análise de Complexidade}
+
+\begin{itemize}
+    \item \textbf{Complexidade de Tempo:}
+    \begin{itemize}
+        \item Melhor caso: $O(n)$ - quando o vetor já está ordenado
+        \item Caso médio: $O(n^2)$
+        \item Pior caso: $O(n^2)$ - quando o vetor está em ordem decrescente
+    \end{itemize}
+    \item \textbf{Complexidade de Espaço:} $O(1)$ - ordenação in-place
+    \item \textbf{Estabilidade:} Estável - mantém a ordem relativa de elementos iguais
+\end{itemize}
+
+\subsection{Selection Sort}
+
+O algoritmo Selection Sort funciona dividindo o vetor em duas partes: a parte ordenada e a parte não ordenada. Em cada iteração, o algoritmo encontra o menor elemento da parte não ordenada e o coloca no final da parte ordenada.
+
+\subsubsection{Pseudocódigo}
+
+\begin{algorithm}[H]
+\caption{Selection Sort}
+\begin{algorithmic}[1]
+\Require array $A$ de tamanho $n$
+\Ensure array $A$ ordenado em ordem crescente
+\For{$i \gets 0$ \textbf{até} $n-2$}
+    \State $min\_idx \gets i$
+    \For{$j \gets i+1$ \textbf{até} $n-1$}
+        \If{$A[j] < A[min\_idx]$}
+            \State $min\_idx \gets j$
+        \EndIf
+    \EndFor
+    \If{$min\_idx \neq i$}
+        \State $temp \gets A[i]$
+        \State $A[i] \gets A[min\_idx]$
+        \State $A[min\_idx] \gets temp$
+    \EndIf
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\subsubsection{Análise de Complexidade}
+
+\begin{itemize}
+    \item \textbf{Complexidade de Tempo:}
+    \begin{itemize}
+        \item Melhor caso: $O(n^2)$
+        \item Caso médio: $O(n^2)$
+        \item Pior caso: $O(n^2)$
+    \end{itemize}
+    \item \textbf{Complexidade de Espaço:} $O(1)$ - ordenação in-place
+    \item \textbf{Estabilidade:} Não estável na implementação padrão
+    \item \textbf{Vantagem:} Realiza menos trocas que o Bubble Sort ($O(n)$ trocas)
+\end{itemize}
+
+\section{Detalhes da Implementação em MIPS32}
+
+Esta seção descreve como o pseudocódigo foi traduzido para a linguagem Assembly MIPS32, destacando os principais desafios encontrados durante a implementação.
+
+\subsection{Convenções MIPS Utilizadas}
+
+A implementação segue rigorosamente as convenções de chamada da arquitetura MIPS:
+
+\begin{itemize}
+    \item \textbf{Registradores de Argumentos:} \texttt{\$a0-\$a3} - passagem de parâmetros
+    \item \textbf{Registradores de Retorno:} \texttt{\$v0-\$v1} - valores de retorno
+    \item \textbf{Registradores Temporários:} \texttt{\$t0-\$t9} - uso livre dentro de funções
+    \item \textbf{Registradores Salvos:} \texttt{\$s0-\$s7} - devem ser preservados
+    \item \textbf{Stack Pointer:} \texttt{\$sp} - gerenciamento da pilha
+    \item \textbf{Return Address:} \texttt{\$ra} - endereço de retorno de função
+\end{itemize}
+
+\subsection{Estrutura Geral do Código}
+
+Ambos os programas seguem a mesma estrutura básica:
+
+\begin{lstlisting}[style=mips, caption=Estrutura Geral]
+.data
+    array: .word 64, 34, 25, 12, 22, 11, 90, ...
+    size: .word 15
+    space: .asciiz " "
+    newline: .asciiz "\n"
+
+.text
+.globl main
+
+main:
+    # Imprimir array original
+    # Chamar funcao de ordenacao
+    # Imprimir array ordenado
+    # Encerrar programa
+\end{lstlisting}
+
+\subsection{Desafio 1: Gerenciamento de Endereços de Memória}
+
+Um dos principais desafios foi o cálculo manual de endereços de memória para acessar elementos do vetor. Em linguagens de alto nível, a notação \texttt{array[i]} é automaticamente traduzida pelo compilador. Em MIPS, esse cálculo deve ser feito explicitamente.
+
+\subsubsection{Cálculo de Endereço}
+
+Para acessar o elemento \texttt{array[i]}, é necessário:
+
+\begin{enumerate}
+    \item Multiplicar o índice $i$ por 4 (tamanho de uma word em bytes)
+    \item Adicionar o resultado ao endereço base do vetor
+    \item Usar o endereço calculado para carregar ou armazenar o valor
+\end{enumerate}
+
+\begin{lstlisting}[style=mips, caption=Acesso a Elemento do Vetor]
+sll $t5, $t3, 2      # $t5 = i * 4 (shift left logical)
+add $t5, $t0, $t5    # $t5 = endereco_base + offset
+lw $t6, 0($t5)       # $t6 = array[i]
+\end{lstlisting}
+
+A instrução \texttt{sll} (shift left logical) é usada para multiplicar por 4 de forma eficiente, deslocando os bits 2 posições à esquerda (\$2^2 = 4$).
+
+\subsection{Desafio 2: Implementação de Loops Aninhados}
+
+Ambos os algoritmos requerem loops aninhados. Em linguagens de alto nível, isso é trivial com estruturas \texttt{for}. Em MIPS, é necessário gerenciar manualmente os contadores e as condições de parada.
+
+\subsubsection{Estrutura de Loop Aninhado}
+
+\begin{lstlisting}[style=mips, caption=Loop Aninhado em MIPS]
+li $t2, 0            # i = 0 (contador externo)
+
+outer_loop:
+    bge $t2, $t1, end        # if i >= n, sair
+    
+    li $t3, 0                # j = 0 (contador interno)
+    sub $t4, $t1, $t2        # limite = n - i
+    addi $t4, $t4, -1        # limite = n - i - 1
+    
+inner_loop:
+    bge $t3, $t4, inner_end  # if j >= limite, sair
+    
+    # Corpo do loop interno
+    
+    addi $t3, $t3, 1         # j++
+    j inner_loop
+    
+inner_end:
+    addi $t2, $t2, 1         # i++
+    j outer_loop
+    
+end:
+\end{lstlisting}
+
+\textbf{Desafios específicos:}
+\begin{itemize}
+    \item Gerenciar múltiplos contadores sem conflito de registradores
+    \item Calcular corretamente os limites dos loops
+    \item Implementar saltos condicionais e incondicionais apropriados
+\end{itemize}
+
+\subsection{Desafio 3: Operação de Troca (Swap)}
+
+A operação de troca de dois elementos na memória é fundamental para algoritmos de ordenação. Em linguagens de alto nível, isso pode ser feito com uma função auxiliar ou atribuições múltiplas. Em MIPS, requer uma sequência cuidadosa de loads e stores.
+
+\subsubsection{Implementação do Swap}
+
+\begin{lstlisting}[style=mips, caption=Troca de Elementos]
+# Trocar array[j] com array[j+1]
+sll $t5, $t3, 2      # offset = j * 4
+add $t5, $t0, $t5    # endereco de array[j]
+
+lw $t6, 0($t5)       # temp1 = array[j]
+lw $t7, 4($t5)       # temp2 = array[j+1]
+
+sw $t7, 0($t5)       # array[j] = temp2
+sw $t6, 4($t5)       # array[j+1] = temp1
+\end{lstlisting}
+
+\textbf{Pontos importantes:}
+\begin{itemize}
+    \item É necessário usar registradores temporários para armazenar os valores
+    \item A ordem das operações é crítica para evitar perda de dados
+    \item O offset de 4 bytes é usado para acessar o próximo elemento
+\end{itemize}
+
+\subsection{Desafio 4: Gerenciamento da Pilha}
+
+Todas as funções devem preservar os registradores salvos (\texttt{\$s0-\$s7}) e o endereço de retorno (\texttt{\$ra}). Isso é feito através do gerenciamento da pilha.
+
+\subsubsection{Prólogo e Epílogo de Função}
+
+\begin{lstlisting}[style=mips, caption=Gerenciamento da Pilha]
+# Prologo: salvar registradores
+bubble_sort:
+    addi $sp, $sp, -4        # alocar espaco na pilha
+    sw $s0, 0($sp)           # salvar $s0
+    
+    # Corpo da funcao
+    
+    # Epilogo: restaurar registradores
+    lw $s0, 0($sp)           # restaurar $s0
+    addi $sp, $sp, 4         # desalocar espaco
+    jr $ra                   # retornar
+\end{lstlisting}
+
+\subsection{Implementação Específica: Bubble Sort}
+
+O Bubble Sort em MIPS implementa dois loops aninhados com comparação e troca condicional:
+
+\begin{lstlisting}[style=mips, caption=Trecho Principal do Bubble Sort]
+bubble_inner_loop:
+    bge $t3, $t4, bubble_inner_end
+    
+    sll $t5, $t3, 2
+    add $t5, $t0, $t5
+    
+    lw $t6, 0($t5)       # array[j]
+    lw $t7, 4($t5)       # array[j+1]
+    
+    ble $t6, $t7, bubble_no_swap
+    
+    sw $t7, 0($t5)       # trocar
+    sw $t6, 4($t5)
+    
+bubble_no_swap:
+    addi $t3, $t3, 1
+    j bubble_inner_loop
+\end{lstlisting}
+
+\subsection{Implementação Específica: Selection Sort}
+
+O Selection Sort em MIPS busca o índice do menor elemento e realiza uma única troca por iteração externa:
+
+\begin{lstlisting}[style=mips, caption=Trecho Principal do Selection Sort]
+selection_inner_loop:
+    bge $t4, $t1, selection_swap
+    
+    sll $t5, $t3, 2
+    add $t5, $t0, $t5
+    lw $t6, 0($t5)       # array[min_idx]
+    
+    sll $t7, $t4, 2
+    add $t7, $t0, $t7
+    lw $t8, 0($t7)       # array[j]
+    
+    bge $t8, $t6, selection_no_update
+    
+    move $t3, $t4        # min_idx = j
+    
+selection_no_update:
+    addi $t4, $t4, 1
+    j selection_inner_loop
+\end{lstlisting}
+
+\subsection{Função Auxiliar: Impressão do Vetor}
+
+Uma função auxiliar foi implementada para imprimir o vetor antes e depois da ordenação:
+
+\begin{lstlisting}[style=mips, caption=Função print\_array]
+print_array:
+    addi $sp, $sp, -12
+    sw $ra, 8($sp)
+    sw $s0, 4($sp)
+    sw $s1, 0($sp)
+    
+    move $s0, $a0        # endereco do array
+    move $s1, $a1        # tamanho
+    li $t0, 0            # contador
+    
+print_loop:
+    bge $t0, $s1, print_end
+    
+    lw $a0, 0($s0)
+    li $v0, 1            # syscall: print_int
+    syscall
+    
+    la $a0, space
+    li $v0, 4            # syscall: print_string
+    syscall
+    
+    addi $s0, $s0, 4
+    addi $t0, $t0, 1
+    j print_loop
+    
+print_end:
+    # ... restaurar e retornar
+\end{lstlisting}
+
+\section{Testes e Validação}
+
+Esta seção apresenta os testes realizados e a análise comparativa dos algoritmos implementados.
+
+\subsection{Metodologia de Testes}
+
+Os algoritmos foram testados com vetores de diferentes tamanhos para avaliar seu comportamento e desempenho. Todos os testes foram executados no simulador MARS MIPS versão 4.5.
+
+\subsubsection{Configuração dos Testes}
+
+\begin{itemize}
+    \item \textbf{Ambiente:} MARS MIPS Simulator 4.5
+    \item \textbf{Arquitetura:} MIPS32
+    \item \textbf{Casos de teste:} Vetores com 7, 15 e 30 elementos
+    \item \textbf{Dados de entrada:} Valores inteiros não ordenados
+\end{itemize}
+
+\subsection{Resultados dos Testes}
+
+\subsubsection{Teste 1: Vetor Pequeno (7 elementos)}
+
+\textbf{Entrada:} [64, 34, 25, 12, 22, 11, 90]
+
+\textbf{Saída esperada:} [11, 12, 22, 25, 34, 64, 90]
+
+\begin{table}[H]
+\centering
+\caption{Resultados - Vetor de 7 elementos}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Algoritmo} & \textbf{Resultado} & \textbf{Status} \\ \midrule
+Bubble Sort & [11, 12, 22, 25, 34, 64, 90] & ✓ Correto \\
+Selection Sort & [11, 12, 22, 25, 34, 64, 90] & ✓ Correto \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Teste 2: Vetor Médio (15 elementos)}
+
+\textbf{Entrada:} [64, 34, 25, 12, 22, 11, 90, 45, 23, 67, 89, 56, 78, 33, 55]
+
+\textbf{Saída esperada:} [11, 12, 22, 23, 25, 33, 34, 45, 55, 56, 64, 67, 78, 89, 90]
+
+\begin{table}[H]
+\centering
+\caption{Resultados - Vetor de 15 elementos}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Algoritmo} & \textbf{Resultado} & \textbf{Status} \\ \midrule
+Bubble Sort & [11, 12, 22, ..., 89, 90] & ✓ Correto \\
+Selection Sort & [11, 12, 22, ..., 89, 90] & ✓ Correto \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Teste 3: Vetor Grande (30 elementos)}
+
+\textbf{Entrada:} [100, 89, 78, 67, 56, 45, 34, 23, 12, 1, 99, 88, 77, 66, 55, 44, 33, 22, 11, 2, 98, 87, 76, 65, 54, 43, 32, 21, 10, 3]
+
+\textbf{Saída esperada:} [1, 2, 3, 10, 11, 12, 21, 22, 23, 32, 33, 34, 43, 44, 45, 54, 55, 56, 65, 66, 67, 76, 77, 78, 87, 88, 89, 98, 99, 100]
+
+\begin{table}[H]
+\centering
+\caption{Resultados - Vetor de 30 elementos}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Algoritmo} & \textbf{Resultado} & \textbf{Status} \\ \midrule
+Bubble Sort & [1, 2, 3, ..., 99, 100] & ✓ Correto \\
+Selection Sort & [1, 2, 3, ..., 99, 100] & ✓ Correto \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Análise Quantitativa}
+
+\subsubsection{Contagem de Operações}
+
+Para cada algoritmo, calculamos o número teórico de operações principais:
+
+\begin{table}[H]
+\centering
+\caption{Número de Comparações (Teórico)}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Algoritmo} & \textbf{n=7} & \textbf{n=15} & \textbf{n=30} \\ \midrule
+Bubble Sort & 21 & 105 & 435 \\
+Selection Sort & 21 & 105 & 435 \\ \bottomrule
+\end{tabular}
+\end{table}
+
+Fórmula: $\frac{n(n-1)}{2}$
+
+\begin{table}[H]
+\centering
+\caption{Número Máximo de Trocas (Pior Caso)}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Algoritmo} & \textbf{n=7} & \textbf{n=15} & \textbf{n=30} \\ \midrule
+Bubble Sort & 21 & 105 & 435 \\
+Selection Sort & 7 & 15 & 30 \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Análise de Instruções MIPS}
+
+Cada operação de alto nível se traduz em múltiplas instruções MIPS:
+
+\begin{table}[H]
+\centering
+\caption{Custo em Instruções MIPS}
+\begin{tabular}{@{}lc@{}}
+\toprule
+\textbf{Operação} & \textbf{Instruções MIPS} \\ \midrule
+Cálculo de endereço & 2 (sll + add) \\
+Comparação & 3 (2 lw + 1 branch) \\
+Troca (swap) & 4 (2 lw + 2 sw) \\
+Incremento de contador & 1 (addi) \\
+Salto incondicional & 1 (j) \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Análise Comparativa}
+
+\subsubsection{Vantagens e Desvantagens}
+
+\begin{table}[H]
+\centering
+\caption{Comparação entre Algoritmos}
+\begin{tabular}{@{}p{3cm}p{5cm}p{5cm}@{}}
+\toprule
+\textbf{Aspecto} & \textbf{Bubble Sort} & \textbf{Selection Sort} \\ \midrule
+Comparações & $O(n^2)$ & $O(n^2)$ \\
+Trocas & $O(n^2)$ no pior caso & $O(n)$ sempre \\
+Complexidade de código & Mais simples & Ligeiramente mais complexo \\
+Uso de memória & $O(1)$ & $O(1)$ \\
+Estabilidade & Estável & Não estável \\
+Melhor para & Vetores pequenos ou quase ordenados & Quando trocas são custosas \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Desempenho em MIPS}
+
+\textbf{Bubble Sort:}
+\begin{itemize}
+    \item \textbf{Vantagem:} Código mais simples e direto
+    \item \textbf{Desvantagem:} Realiza muitas operações de troca (4 instruções cada)
+    \item \textbf{Instruções por iteração interna:} $\sim\$12 instruções
+\end{itemize}
+
+\textbf{Selection Sort:}
+\begin{itemize}
+    \item \textbf{Vantagem:} Minimiza o número de trocas (apenas $n$ trocas)
+    \item \textbf{Desvantagem:} Requer gerenciamento adicional do índice mínimo
+    \item \textbf{Instruções por iteração interna:} $\sim\$10 instruções (sem troca)
+\end{itemize}
+
+\subsection{Validação da Corretude}
+
+Todos os testes confirmaram que:
+
+\begin{enumerate}
+    \item Os vetores foram corretamente ordenados em ordem crescente
+    \item Nenhum elemento foi perdido ou duplicado
+    \item As convenções MIPS foram respeitadas (pilha, registradores)
+    \item Os programas terminaram corretamente sem erros
+\end{enumerate}
+
+\subsection{Casos Especiais Testados}
+
+Além dos testes principais, foram verificados casos especiais:
+
+\begin{itemize}
+    \item \textbf{Vetor já ordenado:} Ambos os algoritmos mantiveram a ordem
+    \item \textbf{Vetor em ordem decrescente:} Pior caso - ambos ordenaram corretamente
+    \item \textbf{Elementos duplicados:} Tratados corretamente por ambos
+    \item \textbf{Vetor com um único elemento:} Tratado corretamente (nenhuma operação necessária)
+\end{itemize}
+
+\section{Conclusão}
+
+Este trabalho proporcionou uma compreensão profunda da implementação de algoritmos de ordenação no nível da linguagem de montagem. A experiência de traduzir pseudocódigo para Assembly MIPS32 revelou diversos aspectos importantes:
+
+\subsection{Principais Aprendizados}
+
+\begin{enumerate}
+    \item \textbf{Custo Real de Operações:} Operações que parecem simples em linguagens de alto nível (como acessar um elemento de array ou trocar dois valores) requerem múltiplas instruções em Assembly, evidenciando o trabalho realizado pelos compiladores.
+    
+    \item \textbf{Gerenciamento Manual de Recursos:} A necessidade de gerenciar explicitamente registradores, memória e pilha demonstra a complexidade oculta pelas abstrações de linguagens de alto nível.
+    
+    \item \textbf{Importância das Convenções:} Seguir as convenções de chamada MIPS é essencial para a modularidade e interoperabilidade do código.
+    
+    \item \textbf{Trade-offs de Implementação:} A escolha entre Bubble Sort e Selection Sort ilustra diferentes trade-offs: simplicidade de código versus número de operações de escrita na memória.
+\end{enumerate}
+
+\subsection{Comparação Final dos Algoritmos}
+
+Ambos os algoritmos têm complexidade $O(n^2)$, mas apresentam características distintas:
+
+\begin{itemize}
+    \item \textbf{Bubble Sort} é mais simples de implementar, mas realiza mais operações de troca, o que em MIPS significa mais instruções de load/store.
+    
+    \item \textbf{Selection Sort} minimiza o número de trocas ($O(n)$), o que pode ser vantajoso quando operações de escrita são custosas, mas requer lógica adicional para rastrear o índice mínimo.
+\end{itemize}
+
+\subsection{Aplicações Práticas}
+
+Embora esses algoritmos não sejam eficientes para grandes volumes de dados em aplicações reais (onde algoritmos $O(n \log n)$ como QuickSort ou MergeSort são preferidos), eles são:
+
+\begin{itemize}
+    \item Excelentes para fins educacionais
+    \item Adequados para vetores muito pequenos (n < 10)
+    \item Úteis em sistemas embarcados com restrições de memória
+    \item Fundamentais para compreender conceitos de ordenação
+\end{itemize}
+
+\subsection{Trabalhos Futuros}
+
+Possíveis extensões deste trabalho incluem:
+
+\begin{itemize}
+    \item Implementar algoritmos mais eficientes (QuickSort, MergeSort) em MIPS
+    \item Adicionar contadores de instruções para medição precisa de desempenho
+    \item Implementar otimizações (como detecção de vetor já ordenado no Bubble Sort)
+    \item Comparar com implementações em C compiladas para MIPS
+    \item Explorar técnicas de otimização de pipeline e cache
+\end{itemize}
+
+\subsection{Considerações Finais}
+
+A implementação de algoritmos de ordenação em Assembly MIPS32 demonstrou ser um exercício valioso para compreender a arquitetura de computadores e a relação entre software e hardware. O trabalho evidenciou que a eficiência de um algoritmo não depende apenas de sua complexidade assintótica, mas também de como ele é implementado no nível da máquina.
+
+A experiência adquirida neste trabalho é fundamental para o desenvolvimento de software eficiente e para a compreensão das limitações e capacidades dos sistemas computacionais modernos.
+
+\section*{Referências}
+
+\begin{enumerate}
+    \item PATTERSON, David A.; HENNESSY, John L. \textit{Computer Organization and Design: The Hardware/Software Interface}. 5th ed. Morgan Kaufmann, 2013.
+    
+    \item HARRIS, David Money; HARRIS, Sarah L. \textit{Digital Design and Computer Architecture: ARM Edition}. Morgan Kaufmann, 2015.
+    
+    \item CORMEN, Thomas H. et al. \textit{Introduction to Algorithms}. 3rd ed. MIT Press, 2009.
+    
+    \item MARS MIPS Simulator. Disponível em: \url{https://github.com/dpetersanderson/MARS}. Acesso em: \today.
+    
+    \item MIPS Technologies Inc. \textit{MIPS32 Architecture For Programmers}. Volume I-III, 2001.
+    
+    \item SWEETMAN, Dominic. \textit{See MIPS Run}. 2nd ed. Morgan Kaufmann, 2006.
+\end{enumerate}
+
+\end{document}
