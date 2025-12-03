@@ -1,6 +1,5 @@
 \documentclass[12pt,a4paper]{article}
 
-% Pacotes
 \usepackage[utf8]{inputenc}
 \usepackage[portuguese]{babel}
 \usepackage[T1]{fontenc}
@@ -16,7 +15,7 @@
 \usepackage{hyperref}
 \usepackage{caption}
 
-% Configurações de página
+
 \geometry{
     left=3cm,
     right=2cm,
@@ -24,7 +23,6 @@
     bottom=2cm
 }
 
-% Configuração de código Assembly
 \lstdefinestyle{mips}{
     language=[mips]Assembler,
     basicstyle=\ttfamily\small,
@@ -49,7 +47,6 @@
     framexleftmargin=1.5em
 }
 
-% Configuração de pseudocódigo
 \algrenewcommand\algorithmicrequire{\textbf{Entrada:}}
 \algrenewcommand\algorithmicensure{\textbf{Saída:}}
 \algrenewcommand\algorithmicend{\textbf{fim}}
@@ -61,7 +58,6 @@
 \algrenewcommand\algorithmicwhile{\textbf{enquanto}}
 \algrenewcommand\algorithmicreturn{\textbf{retorne}}
 
-% Informações do documento
 \title{\textbf{Trabalho Prático 2:\\Implementação e Análise de Algoritmos de Ordenação\\em Assembly MIPS32}}
 \author{
 Ian Victor Toniolo Silva\\
@@ -89,11 +85,11 @@ João Victor Policello\\
 
 \section{Introdução}
 
-A ordenação de dados é uma das operações mais fundamentais e ubíquas na ciência da computação. Ela serve como pilar para incontáveis aplicações, desde a otimização de buscas em bancos de dados até a renderização gráfica. Compreender como esses algoritmos operam no nível da máquina é essencial para a formação de um cientista da computação, pois expõe o custo real de cada operação.
+A ordenação de dados é uma das operações mais fundamentais e ubíquas na ciência da computação. Desta forma, ela serve como pilar para incontáveis aplicações, desde a otimização de buscas em bancos de dados até a renderização gráfica. Compreender como esses algoritmos operam no nível da máquina é essencial para a formação de um cientista da computação, pois expõe o custo real de cada operação.
 
 Em linguagens de alto nível (como C, Java ou Python), operações como \texttt{if (a > b)} ou a troca de duas variáveis (\texttt{swap(a, b)}) são tratadas como instruções atômicas e baratas. No entanto, na linguagem de montagem, essas operações simples se desdobram em múltiplas instruções de máquina (loads, stores, branches e aritmética).
 
-Este trabalho visa desmistificar essas abstrações. Ao implementar algoritmos de ordenação em MIPS32, somos forçados a gerenciar manualmente o acesso à memória, a alocação de registradores e o fluxo de controle (loops e condicionais). Esta é a forma mais eficaz de entender profundamente a interação entre software (o algoritmo) e hardware (a arquitetura RISC do MIPS).
+Por tanto, este trabalho visa desmistificar essas abstrações. Ao implementar algoritmos de ordenação em MIPS32, somos forçados a gerenciar manualmente o acesso à memória, a alocação de registradores e o fluxo de controle (loops e condicionais). Além disso, é a forma mais eficaz de entender profundamente a interação entre software (o algoritmo) e hardware (a arquitetura RISC do MIPS).
 
 \subsection{Objetivos}
 
@@ -410,12 +406,13 @@ print_loop:
     j print_loop
     
 print_end:
-    # ... restaurar e retornar
+    # ...
+    # restaura e retorna
 \end{lstlisting}
 
 \section{Testes e Validação}
 
-Esta seção apresenta os testes realizados e a análise comparativa dos algoritmos implementados.
+Esta seção se dedica a apresentar os testes realizados e a análise comparativa dos algoritmos implementados.
 
 \subsection{Metodologia de Testes}
 
@@ -652,7 +649,7 @@ A experiência adquirida neste trabalho é fundamental para o desenvolvimento de
     
     \item CORMEN, Thomas H. et al. \textit{Introduction to Algorithms}. 3rd ed. MIT Press, 2009.
     
-    \item MARS MIPS Simulator. Disponível em: \url{https://github.com/dpetersanderson/MARS}. Acesso em: \today.
+    \item MARS MIPS Simulator. Disponível em: \url{https://github.com/dpetersanderson/MARS}. Acesso em: 23 de novembro de 2025.
     
     \item MIPS Technologies Inc. \textit{MIPS32 Architecture For Programmers}. Volume I-III, 2001.
     

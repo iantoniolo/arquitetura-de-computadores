@@ -1,17 +1,17 @@
 # Trabalho Prático 2: Algoritmos de Ordenação em Assembly MIPS32
 
-## 📋 Descrição
+## Descrição
 
-Implementação e análise de algoritmos de ordenação clássicos utilizando linguagem de montagem MIPS32. Este trabalho explora o funcionamento de algoritmos de ordenação no nível da máquina, demonstrando como operações de alto nível são traduzidas em instruções de baixo nível.
+Implementação e análise de algoritmos de ordenação clássicos utilizando linguagem de montagem MIPS32. Este trabalho explora o funcionamento de algoritmos de ordenação no nível da máquina, demonstrando como operações de alto nível são traduzidas e executadas em instruções de baixo nível.
 
-## 🎯 Objetivos
+## Objetivos
 
 - Implementar algoritmos de ordenação em Assembly MIPS32
 - Compreender o custo real de operações básicas (comparações, trocas, acessos à memória)
 - Analisar e comparar o desempenho dos algoritmos
 - Aplicar convenções de chamada e gerenciamento de registradores MIPS
 
-## 🗂️ Estrutura do Projeto
+## Estrutura do Projeto
 
 ```
 trabalho-2/
@@ -21,7 +21,7 @@ trabalho-2/
 └── README.md            # Este arquivo
 ```
 
-## 🔧 Requisitos
+## Requisitos
 
 - **Java Runtime Environment (JRE)** - versão 8 ou superior
 - **MARS MIPS Simulator** - versão 4.5 (incluído no projeto)
@@ -33,7 +33,7 @@ sudo apt update
 sudo apt install default-jre
 ```
 
-## 🚀 Como Executar
+## Como Executar
 
 ### 1. Abrir o MARS
 
@@ -48,11 +48,11 @@ java -jar Mars4_5.jar
 
 ### 3. Compilar e Executar
 
-- Clique no ícone **🔧 Assemble** (ou pressione `F3`)
-- Clique no ícone **▶️ Run** (ou pressione `F5`)
+- Clique no ícone **Assemble**
+- Clique no ícone **▶Run**
 - Visualize os resultados na aba **Run I/O**
 
-## 📊 Algoritmos Implementados
+## Algoritmos Implementados
 
 ### Bubble Sort
 
@@ -62,7 +62,8 @@ java -jar Mars4_5.jar
 - Espaço: O(1) - ordenação in-place
 
 **Funcionamento:**
-Compara elementos adjacentes e os troca se estiverem na ordem errada. Repete o processo até que nenhuma troca seja necessária.
+Compara elementos que são adjacentes e os troca se estiverem na ordem errada. 
+Repete o processo até que nenhuma troca seja necessária.
 
 **Arquivo:** `bubble_sort.asm`
 
@@ -74,18 +75,26 @@ Compara elementos adjacentes e os troca se estiverem na ordem errada. Repete o p
 - Espaço: O(1) - ordenação in-place
 
 **Funcionamento:**
-Encontra o menor elemento e o coloca na primeira posição. Repete o processo para as posições restantes.
+Encontra o menor elemento e o coloca na primeira posição. 
+Repete o processo para as posições restantes.
 
 **Arquivo:** `selection_sort.asm`
 
-## 🧪 Testes
+## Testes
 
-Ambos os algoritmos foram testados com um array de 15 elementos:
+Ambos os algoritmos foram testados dois arrays, um array de 15 elementos:
 
 ```
 Array Original: 64 34 25 12 22 11 90 45 23 67 89 56 78 33 55
 Array Ordenado: 11 12 22 23 25 33 34 45 55 56 64 67 78 89 90
 ```
+
+e outro de 8 elementos:
+
+```
+Array Original: 43, 65, 3, 90, 10, 2, 1, 4
+Array Ordenado: 1, 2, 3, 4, 10, 43, 65, 90
+
 
 ### Modificar o Array de Teste
 
@@ -97,13 +106,13 @@ Para testar com diferentes valores, edite a seção `.data` no arquivo `.asm`:
     size: .word 7
 ```
 
-## 🏗️ Estrutura do Código
+## Estrutura do Código
 
 ### Seção .data
 
-- `array`: vetor de inteiros a ser ordenado
+- `array`: define o vetor de inteiros a ser ordenado
 - `size`: tamanho do vetor
-- `space` e `newline`: strings para formatação da saída
+- `space` e `newline`: strings que são usadas pra formatação da saída
 
 ### Seção .text
 
@@ -127,7 +136,7 @@ Para testar com diferentes valores, edite a seção `.data` no arquivo `.asm`:
 - Recebe tamanho do array em `$a1`
 - Imprime todos os elementos separados por espaço
 
-## 📝 Convenções MIPS Utilizadas
+## Convenções MIPS Utilizadas
 
 ### Registradores
 
@@ -152,7 +161,7 @@ Todas as funções seguem as convenções:
 - Restauram registradores antes de retornar
 - Usam `jr $ra` para retornar
 
-## 🔍 Detalhes de Implementação
+## Detalhes de Implementação
 
 ### Acesso à Memória
 
@@ -188,7 +197,7 @@ outer_loop:
 end:
 ```
 
-## 📈 Análise de Performance
+## Análise de Performance
 
 ### Operações Básicas
 
@@ -220,12 +229,12 @@ Para um array de tamanho n:
 
 ## 🎓 Aprendizados
 
-1. **Gerenciamento Manual de Memória**: Cálculo explícito de endereços e offsets
-2. **Custo Real de Operações**: Operações simples requerem múltiplas instruções
-3. **Convenções de Chamada**: Importância de seguir protocolos para interoperabilidade
-4. **Otimização de Baixo Nível**: Como escolhas de implementação afetam performance
+1. **Gerenciamento manual da memória**: Cálculo explícito de endereços e offsets
+2. **Custo real de operações**: Operações simples requerem múltiplas instruções
+3. **Convenções de chamada**: Importância de seguir protocolos para interoperabilidade
+4. **Um pouco de otimização de baixo nível**: Como escolhas de implementação afetam performance
 
-## 📚 Referências
+## Referências
 
 - Patterson & Hennessy - Computer Organization and Design
 - MARS MIPS Simulator: https://github.com/dpetersanderson/MARS

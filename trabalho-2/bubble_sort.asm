@@ -1,6 +1,10 @@
 .data
     array: .word 64, 34, 25, 12, 22, 11, 90, 45, 23, 67, 89, 56, 78, 33, 55
     size: .word 15
+
+    array2: .word 43, 65, 3, 90, 10, 2, 1, 4
+    size2: .word 8
+
     space: .asciiz " "
     newline: .asciiz "\n"
 
@@ -18,6 +22,19 @@ main:
     
     la $a0, array
     lw $a1, size
+    jal print_array
+
+    # array2
+    la $a0, array2
+    lw $a1, size2
+    jal print_array
+    
+    la $a0, array2
+    lw $a1, size2
+    jal bubble_sort
+    
+    la $a0, array2
+    lw $a1, size2
     jal print_array
     
     li $v0, 10
